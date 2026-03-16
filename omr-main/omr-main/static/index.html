@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMR Scanner — YKS Optik Form Okuyucu</title>
+    <meta name="description" content="YKS/ÖSYM optik formlarını tarayıp sonuçları JSON olarak veren web uygulaması.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M8 12l2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <h1>OMR Scanner</h1>
+                </div>
+                <p class="subtitle">YKS Optik Form Okuyucu — Türkçe · Sosyal · Matematik · Fen</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Upload Section -->
+            <section class="upload-section" id="uploadSection">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </div>
+                    <h2>YKS Optik Formunu Yükleyin</h2>
+                    <p>Dosyayı sürükleyip bırakın veya tıklayarak seçin</p>
+                    <div class="supported-formats">
+                        <span class="format-badge">PNG</span>
+                        <span class="format-badge">JPG</span>
+                        <span class="format-badge">PDF</span>
+                        <span class="format-badge">BMP</span>
+                        <span class="format-badge">TIFF</span>
+                    </div>
+                    <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.bmp,.tiff,.tif,.pdf" hidden>
+                </div>
+
+                <!-- File Preview -->
+                <div class="file-preview" id="filePreview" style="display: none;">
+                    <div class="preview-card">
+                        <div class="preview-info">
+                            <div class="file-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                            </div>
+                            <div class="file-details">
+                                <span class="file-name" id="fileName"></span>
+                                <span class="file-size" id="fileSize"></span>
+                            </div>
+                            <button class="btn-remove" id="removeFile" title="Dosyayı kaldır">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <button class="btn-scan" id="scanBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                            </svg>
+                            Taramayı Başlat
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading -->
+            <section class="loading-section" id="loadingSection" style="display: none;">
+                <div class="loader">
+                    <div class="spinner"></div>
+                    <p>Form taranıyor...</p>
+                    <span class="loading-sub">Pembe çerçeveler filtreleniyor, bölümler tespit ediliyor</span>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <!-- Total Stats -->
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card stat-total">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Toplam Soru</div>
+                    </div>
+                    <div class="stat-card stat-answered">
+                        <div class="stat-value" id="statAnswered">0</div>
+                        <div class="stat-label">Cevaplanan</div>
+                    </div>
+                    <div class="stat-card stat-blank">
+                        <div class="stat-value" id="statBlank">0</div>
+                        <div class="stat-label">Boş</div>
+                    </div>
+                    <div class="stat-card stat-multiple">
+                        <div class="stat-value" id="statMultiple">0</div>
+                        <div class="stat-label">Çoklu İşaret</div>
+                    </div>
+                </div>
+
+                <!-- Section Tabs -->
+                <div class="section-tabs" id="sectionTabs"></div>
+
+                <!-- Section Content -->
+                <div class="section-content" id="sectionContent"></div>
+
+                <!-- Raw JSON -->
+                <div class="json-panel">
+                    <div class="panel-header">
+                        <h3>Ham JSON</h3>
+                        <div class="panel-actions">
+                            <button class="btn-secondary" id="copyJsonBtn" title="JSON kopyala">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                                JSON Kopyala
+                            </button>
+                            <button class="btn-secondary" id="downloadJsonBtn" title="JSON indir">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="7 10 12 15 17 10"/>
+                                    <line x1="12" y1="15" x2="12" y2="3"/>
+                                </svg>
+                                İndir
+                            </button>
+                            <button class="btn-toggle" id="toggleJson">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 12 15 18 9"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <pre class="json-output" id="jsonOutput" style="display: none;"></pre>
+                </div>
+
+                <!-- New Scan Button -->
+                <button class="btn-new-scan" id="newScanBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10"/>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                    </svg>
+                    Yeni Tarama
+                </button>
+            </section>
+
+            <!-- Error Section -->
+            <section class="error-section" id="errorSection" style="display: none;">
+                <div class="error-card">
+                    <div class="error-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                    </div>
+                    <h3>Hata Oluştu</h3>
+                    <p id="errorMessage"></p>
+                    <button class="btn-scan" id="retryBtn">Tekrar Dene</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
